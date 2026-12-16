@@ -94,7 +94,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.vsix == 'true'
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -129,35 +129,24 @@ jobs:
         with:
           name: markdown-them-vsix-${{ steps.get_version.outputs.version }}
           path: '*.vsix'
+          if-no-files-found: error
 
-  publish-extension:
-    name: Publish VS Code Extension
+  publish-marketplace:
+    name: Publish to VS Code Marketplace (OIDC)
     runs-on: ubuntu-latest
     needs:
       - detect-changes
       - build-vsix
     if: needs.detect-changes.outputs.vsix == 'true'
+    environment: vscode-marketplace
     permissions:
       contents: read
+      id-token: write
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Get version from tag
         id: get_version
-        run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Download VSIX artifact
         uses: actions/download-artifact@v8
@@ -165,51 +154,74 @@ jobs:
           name: markdown-them-vsix-${{ steps.get_version.outputs.version }}
           path: ./artifacts
 
-      - name: Publish to VS Code Marketplace
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Locate VSIX package
+        id: vsix
         shell: bash
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
-          if [ -n "$VSCE_PAT" ]; then
-            VSCE_LOG="$(mktemp)"
-            set +e
-            npx @vscode/vsce publish --packagePath ./artifacts/*.vsix -p "$VSCE_PAT" 2>&1 | tee "$VSCE_LOG"
-            VSCE_STATUS=${PIPESTATUS[0]}
-            set -e
-
-            if [ "$VSCE_STATUS" -ne 0 ]; then
-              if grep -Eiq 'already (exists|published)|same or lower|lower than|not greater|greater than|version.*published|version.*marketplace' "$VSCE_LOG"; then
-                echo "::warning::Skipping VS Code Marketplace publish because this extension version is already published or not greater than the Marketplace version."
-              else
-                exit "$VSCE_STATUS"
-              fi
-            fi
-          else
-            echo "Skipping VS Code Marketplace publish (VSCE_PAT is not set)"
+          shopt -s nullglob
+          files=(./artifacts/*.vsix)
+          if [[ ${#files[@]} -ne 1 || ! -f ${files[0]} ]]; then
+            printf '::error::Expected exactly one VSIX file, found %s.\n' "${#files[@]}"
+            exit 1
           fi
+          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to Open VSX Registry
+      - name: Publish VSIX with OIDC
+        env:
+          VSIX_PATH: ${{ steps.vsix.outputs.path }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate
+
+  publish-open-vsx:
+    name: Publish to Open VSX (OIDC)
+    runs-on: ubuntu-latest
+    needs:
+      - detect-changes
+      - build-vsix
+    if: needs.detect-changes.outputs.vsix == 'true'
+    environment: open-vsx
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Get version from tag
+        id: get_version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: markdown-them-vsix-${{ steps.get_version.outputs.version }}
+          path: ./artifacts
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Locate VSIX package
+        id: vsix
         shell: bash
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          if [ -n "$OVSX_PAT" ]; then
-            OVSX_LOG="$(mktemp)"
-            set +e
-            npx ovsx publish ./artifacts/*.vsix -p "$OVSX_PAT" 2>&1 | tee "$OVSX_LOG"
-            OVSX_STATUS=${PIPESTATUS[0]}
-            set -e
-
-            if [ "$OVSX_STATUS" -ne 0 ]; then
-              if grep -Eiq 'already (exists|published)|version.*already exists|same or lower|lower than|not greater' "$OVSX_LOG"; then
-                echo "::warning::Skipping Open VSX publish because this extension version is already published."
-              else
-                exit "$OVSX_STATUS"
-              fi
-            fi
-          else
-            echo "Skipping Open VSX publish (OVSX_PAT is not set)"
+          shopt -s nullglob
+          files=(./artifacts/*.vsix)
+          if [[ ${#files[@]} -ne 1 || ! -f ${files[0]} ]]; then
+            printf '::error::Expected exactly one VSIX file, found %s.\n' "${#files[@]}"
+            exit 1
           fi
+          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish VSIX with OIDC
+        env:
+          VSIX_PATH: ${{ steps.vsix.outputs.path }}
+        run: npx --yes ovsx@1.4.0 publish "$VSIX_PATH" --trusted-publishing --skip-duplicate
 
   build-node-package:
     name: Build Node Package

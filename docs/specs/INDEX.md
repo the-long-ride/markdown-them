@@ -40,3 +40,5 @@ Markdown Them is a multi-variant document conversion workspace delivering local-
 
 - [Test Orchestration & LOC Lint Policy](workflows/test-pipeline.md) (`workflow.test-pipeline`)
   - _Keywords_: test runner, staged validation, parallel execution, LOC limits, branch coverage, CI workflows.
+- [VS Code Extension Release](workflows/extension-release.md) (`workflow.extension-release`)
+  - _Keywords_: VSIX, trusted publishing, OIDC, Marketplace, Open VSX.
