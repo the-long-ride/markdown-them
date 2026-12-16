@@ -16,6 +16,11 @@
     "core:window:allow-start-dragging",
     "core:webview:default",
     "core:webview:allow-set-webview-zoom",
+    "core:path:deny-resolve-external-bin",
+    "core:tray:deny-set-icon-templated",
+    "core:tray:deny-set-native-icon",
+    "core:tray:deny-set-show-menu-on-right-click",
+    "core:tray:deny-show-menu",
     "allow-commands"
   ]
 }

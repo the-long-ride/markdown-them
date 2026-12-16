@@ -7,6 +7,11 @@ All notable changes to the "markdown-them" extension will be documented in this 
 - **GitHub Pages Release Deploy**: Split `build-web` and `deploy-web` into separate jobs so `actions/deploy-pages` never races against same-job artifact indexing.
 - **Release Notes Changelog & Contributor Avatars**: Fall back cleanly from exact version sections in `CHANGELOG.md` to release-scoped `[Unreleased]` entries or tag commit history, resolve commit authors via GitHub API, and render clickable contributor avatars linked to their GitHub profiles.
 
+## [1.4.3] - 2026-12-16
+
+- **Dependency Security**: Update `cross-spawn`, `fast-xml-parser`, `glob`, `minimatch`, and `semver` in the build and conversion dependency trees. Require the patched XML parser in the Node.js package as well.
+- **Desktop Dependencies**: Update `cookie`, `serde_json`, and `url`, and move to the Tauri 2.13 desktop stack to refresh the Linux GLib bindings. Keep the existing desktop permission scope and native file picker. Building the desktop app now requires Rust 1.94 or newer.
+
 ## [1.4.2] - 2026-11-23
 
 - **Legacy Office Support**: Convert binary Word 97–2003 (`.doc`) and legacy Excel (`.xls`, `.xlm`) files directly across all variants. Preserve nested Word tables, list numbering, and hyperlinks, and decode legacy Excel code pages.
