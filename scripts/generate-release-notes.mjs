@@ -55,8 +55,7 @@ function resolveReleaseRange(tagName, cwd = process.cwd()) {
     throw new Error('Expected a version tag such as v1.4.0.');
   }
 
-  const git = (args) =>
-    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const git = (args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
   git(['rev-parse', '--verify', 'refs/tags/' + tagName + '^{commit}']);
 
   const versions = git([
