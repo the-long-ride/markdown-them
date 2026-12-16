@@ -1,6 +1,6 @@
 {
   "name": "@the-long-ride/markdown-them",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Convert docx, doc, pdf, html, xlsx, xls, xlm, pptx, odt, odp, ods, rtf files to markdown.",
   "keywords": [
     "markdown",
@@ -58,7 +58,7 @@
   },
   "dependencies": {
     "@opendocsg/pdf2md": "^0.4.0",
-    "fast-xml-parser": "^5.8.0",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "mammoth": "^1.12.0",
     "officeparser": "^8.0.0",

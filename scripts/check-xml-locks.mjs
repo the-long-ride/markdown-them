@@ -2,11 +2,15 @@ import { readFileSync } from 'node:fs';
 
 const MIN_MAJOR = 5;
 const MIN_MINOR = 12;
+const MIN_PATCH = 1;
 function patched(version) {
   const match = String(version).match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (!match) return false;
-  const [, major, minor] = match.map(Number);
-  return major > MIN_MAJOR || (major === MIN_MAJOR && minor >= MIN_MINOR);
+  const [, major, minor, patch] = match.map(Number);
+  return (
+    major > MIN_MAJOR ||
+    (major === MIN_MAJOR && (minor > MIN_MINOR || (minor === MIN_MINOR && patch >= MIN_PATCH)))
+  );
 }
 function validateNpmLock() {
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));

@@ -1,6 +1,6 @@
 [package]
 name = "markdown-them"
-version = "1.4.2"
+version = "1.4.3"
 description = "Markdown Them - Local Desktop Document to Markdown Converter"
 authors = ["the-long-ride <thelong1406@gmail.com>"]
 edition = "2021"
@@ -11,19 +11,19 @@ name = "markdown_them_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
-tauri-plugin-dialog = "2"
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-dialog = "2.9.0"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 tokio = { version = "1", features = ["fs", "io-util", "sync", "rt-multi-thread"] }
 walkdir = "2.5"
 open = "5.3"
 
 [dev-dependencies]
-tauri = { version = "2", features = ["test"] }
+tauri = { version = "2.13.1", features = ["test"] }
 tempfile = "3"
 tokio = { version = "1", features = ["macros"] }
 
